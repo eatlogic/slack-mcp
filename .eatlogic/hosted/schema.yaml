@@ -1,0 +1,65 @@
+#@data/values-schema
+---
+#! API version for all generated Eatlogic catalog resources.
+apiVersion: catalog.eatlogic.ai/v1alpha
+
+#! Base name of the Slack MCP service. Also used as the default credentials name
+#! and prefix for exported tool names (<name>__<toolName>).
+name: my-slack-mcp
+
+#! Default Eatlogic catalog scope applied to all generated resources
+#! (can be overridden per-resource via `credentials.scope` or `mcp.scope`).
+scope: default
+
+#! Slack MCP endpoint URL (used for mcp.addresses and mcp.labels["lama.endpoint"]).
+endpoint: https://mcp.slack.com
+
+#! Credentials configuration for authenticating to the Slack MCP server.
+credentials:
+  #! Set to false to skip rendering the credentials resource
+  #! (e.g. when referencing a pre-existing credentials object via `credentials.name`,
+  #! or when connecting to an unauthenticated endpoint).
+  enabled: true
+  #! Override the credentials resource name (defaults to top-level `name` when empty).
+  name: ""
+  #! Override the credentials resource scope (defaults to top-level `scope` when empty).
+  scope: ""
+  #! Secret reference (e.g. Vault path) containing the Slack token.
+  secretFile: vault:secret-name
+  #! HTTP authentication headers populated from secretFile.
+  #! When omitted (null), defaults to Authorization ("Bearer " + secret_key "user_token").
+  #! Set to [] to explicitly render no headers.
+  #@schema/nullable
+  headers:
+  - header: ""
+    prefix: ""
+    secret_key: ""
+  #! Labels applied to the credentials resource.
+  #! When omitted (null), defaults to { parentServiceID: default }.
+  #! Set to {} to explicitly render no labels.
+  #@schema/nullable
+  #@schema/type any=True
+  labels: {}
+
+#! Slack MCP service configuration.
+mcp:
+  #! Override the mcp resource scope (defaults to top-level `scope` when empty).
+  scope: ""
+  #! Runtime mode for the MCP server (external or embedded).
+  runtimeMode: external
+  #! Extra labels merged onto the mcp resource (`lama.endpoint` is set automatically from `endpoint`).
+  #@schema/type any=True
+  labels: {}
+  #! Explicit addresses list. When empty, defaults to a single `dns` entry using `endpoint`.
+  #@schema/default []
+  addresses:
+  - type: dns
+    value: ""
+
+#! Slack MCP exported tools configuration.
+#! List of Slack MCP tool names exported by the MCP service.
+#! When omitted (null), defaults to ["slack_read_channel", "slack_search_channels", "slack_send_message"].
+#! Set to [] to explicitly export no tools.
+#@schema/nullable
+tools:
+- ""
