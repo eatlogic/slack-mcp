@@ -1,0 +1,112 @@
+#@data/values
+---
+#! =============================================================================
+#! Slack MCP ytt Configuration Example (catalog.eatlogic.ai/v1alpha)
+#! =============================================================================
+#!
+#! Usage:
+#!   ytt -f ./slack/schema.yaml -f ./slack/template.yaml -f ./slack/values.yaml
+#!
+#! Minimalistic usage (relies on defaults in schema.yaml — renders credentials
+#! and mcp with all 3 default exported Slack tools):
+#!   ytt -f ./slack/schema.yaml -f ./slack/template.yaml
+#!
+#! Or override just your secret reference in a minimal values file:
+#!   #@data/values
+#!   ---
+#!   credentials:
+#!     secretFile: vault:my_slack_secret
+#!
+#! Note: ytt uses `#!` for comments inside `#@data/values` files.
+#! Remove the leading `#! ` to uncomment any optional setting below.
+#! =============================================================================
+
+#! --- Core Settings -----------------------------------------------------------
+
+#! API version for all generated Eatlogic catalog resources.
+#! Default: catalog.eatlogic.ai/v1alpha
+#! apiVersion: catalog.eatlogic.ai/v1alpha
+
+#! Base name for the Slack MCP service. Also used as the default credentials
+#! name and as the prefix for all exported tool names (<name>__<toolName>).
+#! Default: my-slack-mcp
+name: my-slack-mcp
+
+#! Eatlogic catalog scope applied to all generated resources.
+#! Default: default
+#! scope: default
+
+#! Slack MCP endpoint URL. Automatically populates `mcp.labels["lama.endpoint"]`
+#! and `mcp.addresses` (unless `mcp.addresses` is explicitly overridden).
+#! Default: https://mcp.slack.com
+#! endpoint: https://mcp.slack.com
+
+#! --- Credentials -------------------------------------------------------------
+
+credentials:
+  #! Set to false to skip rendering the `kind: credentials` resource.
+  #! - If `credentials.name` is set, `mcp.credential` still references that existing credential.
+  #! - If `credentials.name` is empty, `mcp.credential` is omitted completely.
+  #! Default: true
+  #! enabled: true
+
+  #! Override the credentials resource name (defaults to top-level `name`).
+  #! Default: ""
+  #! name: eatlogic-slack-creds
+
+  #! Override the credentials resource scope (defaults to top-level `scope`).
+  #! Default: ""
+  #! scope: default
+
+  #! Secret reference (Vault path or secret file) holding the Slack token.
+  #! Default: vault:slack_eatlogic
+  secretFile: vault:slack_eatlogic
+
+  #! HTTP headers injected from `secretFile` when calling the Slack MCP server.
+  #! Default:
+  #!   - header: Authorization
+  #!     prefix: "Bearer "
+  #!     secret_key: user_token
+  #! headers:
+  #! - header: Authorization
+  #!   prefix: "Bearer "
+  #!   secret_key: user_token
+
+  #! Labels applied to the credentials resource.
+  #! Default: { parentServiceID: default }
+  #! labels:
+  #!   parentServiceID: default
+
+#! --- MCP Service -------------------------------------------------------------
+
+#! mcp:
+#!   #! Override the mcp resource scope (defaults to top-level `scope`).
+#!   #! Default: ""
+#!   scope: default
+#!
+#!   #! Runtime mode for the MCP server (external or embedded).
+#!   #! Default: external
+#!   runtimeMode: external
+#!
+#!   #! Extra labels merged onto the `kind: mcp` resource.
+#!   #! `lama.endpoint` is set automatically from top-level `endpoint` (can be overridden here).
+#!   #! Default: {}
+#!   labels:
+#!     team: platform
+#!
+#!   #! Explicit addresses list. When omitted or empty, defaults to:
+#!   #!   - type: dns
+#!   #!     value: <endpoint>
+#!   #! Default: []
+#!   addresses:
+#!   - type: dns
+#!     value: https://mcp.slack.com
+
+#! --- Slack MCP Exported Tools ------------------------------------------------
+
+#! List of Slack tool names to export in `mcp.exportedTools`.
+#! Default: ["slack_read_channel", "slack_search_channels", "slack_send_message"]
+#! tools:
+#! - slack_read_channel
+#! - slack_search_channels
+#! - slack_send_message

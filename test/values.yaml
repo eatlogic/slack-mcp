@@ -1,0 +1,29 @@
+#@data/values
+---
+apiVersion: catalog.eatlogic.ai/v1alpha
+name: eatlogic-slack
+scope: default
+endpoint: https://mcp.slack.com
+
+credentials:
+  enabled: true
+  name: eatlogic-slack
+  scope: default
+  secretFile: vault:slack_eatlogic
+  headers:
+  - header: Authorization
+    prefix: 'Bearer '
+    secret_key: user_token
+  labels:
+    parentServiceID: default
+
+mcp:
+  scope: default
+  runtimeMode: external
+  labels: {}
+  addresses: []
+
+tools:
+- slack_read_channel
+- slack_search_channels
+- slack_send_message

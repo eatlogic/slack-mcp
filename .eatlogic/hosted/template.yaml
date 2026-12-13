@@ -1,0 +1,82 @@
+#@ load("@ytt:data", "data")
+
+#@ def credential_name():
+#@   return data.values.credentials.name or data.values.name
+#@ end
+
+#@ def credential_scope():
+#@   return data.values.credentials.scope or data.values.scope
+#@ end
+
+#@ def mcp_scope():
+#@   return data.values.mcp.scope or data.values.scope
+#@ end
+
+#@ def has_credential():
+#@   return data.values.credentials.enabled or bool(data.values.credentials.name)
+#@ end
+
+#@ def tool_full_name(skill_name):
+#@   return data.values.name + "__" + skill_name
+#@ end
+
+#@ def merge_labels(base, extra):
+#@   out = dict(base)
+#@   if extra:
+#@     for k in extra:
+#@       out[k] = extra[k]
+#@     end
+#@   end
+#@   return out
+#@ end
+
+#@ def credential_headers():
+#@   if data.values.credentials.headers != None:
+#@     return data.values.credentials.headers
+#@   end
+#@   return [{"header": "Authorization", "prefix": "Bearer ", "secret_key": "user_token"}]
+#@ end
+
+#@ def credential_labels():
+#@   if data.values.credentials.labels != None:
+#@     return merge_labels({}, data.values.credentials.labels)
+#@   end
+#@   return {"parentServiceID": "default"}
+#@ end
+
+#@ def mcp_addresses():
+#@   if len(data.values.mcp.addresses) > 0:
+#@     return data.values.mcp.addresses
+#@   end
+#@   return [{"type": "dns", "value": data.values.endpoint}]
+#@ end
+
+#@ def exported_tools():
+#@   names = data.values.tools if data.values.tools != None else ["slack_read_channel", "slack_search_channels", "slack_send_message"]
+#@   return [{"kind": "tool", "name": tool_full_name(n)} for n in names]
+#@ end
+
+#@ if data.values.credentials.enabled:
+---
+apiVersion: #@ data.values.apiVersion
+kind: credentials
+name: #@ credential_name()
+scope: #@ credential_scope()
+secretFile: #@ data.values.credentials.secretFile
+headers: #@ credential_headers()
+labels: #@ credential_labels()
+#@ end
+---
+apiVersion: #@ data.values.apiVersion
+kind: mcp
+name: #@ data.values.name
+scope: #@ mcp_scope()
+runtime.mode: #@ data.values.mcp.runtimeMode
+exportedTools: #@ exported_tools()
+labels: #@ merge_labels({"lama.endpoint": data.values.endpoint}, data.values.mcp.labels)
+addresses: #@ mcp_addresses()
+#@ if has_credential():
+credential:
+  kind: credentials
+  name: #@ credential_name()
+#@ end
